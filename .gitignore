@@ -1,0 +1,32 @@
+# Virtual environments
+.trainvenv/
+.venv/
+venv/
+
+# Python cache & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets & environment
+.env
+.env.*
+
+# Archives & model artifacts
+*.tar.gz
+outputs/
+checkpoints/
+offload/
+*.safetensors
+*.bin
+
+# Experiment tracking
+wandb/
+
+# OS
+.DS_Store
