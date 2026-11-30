@@ -8,7 +8,7 @@ Long-running conversations with an assistant or contact quickly outgrow raw cont
 
 ## Timeline
 
-An early hands-on fine-tune of Llama 3.1 8B Instruct built in fall 2024—a few months after Meta's July 2024 release—on a student budget using Claude-generated synthetic data and rented/hosted GPUs:
+An early Llama 3.1 8B Instruct LoRA fine-tune: work started in September 2024, about two months after Meta released Llama 3.1 (July 2024). LoRA itself dates from 2021; what was new here was applying it to a freshly released 8B model on a student budget, with Claude-generated synthetic training data and rented/hosted GPUs:
 
 - **2024-09-24**: Initial training code skeleton.
 - **2024-11-08**: Preprocessed [DialogSum](https://www.kaggle.com/datasets/marawanxmamdouh/dialogsum) conversations with the Anthropic Claude Haiku API into timestamped multi-session conversations + temporal summaries (`training/preprocessing/parse_and_generate.py`); switched output format to JSONL.
@@ -44,14 +44,14 @@ Test inference -> ROUGE evaluation (rouge.py -> rouge_scores_analysis*.csv)
 
 ## Results
 
-Evaluated with `rouge_score` (`use_stemmer=True`) across all **19** held-out test conversations:
+Evaluated with `rouge_score` (`use_stemmer=True`) on **n = 19** held-out test conversations (means over the 19 rows of each CSV):
 
-| Run / File | ROUGE-1 P | ROUGE-1 R | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 |
+| Score file (n = 19) | ROUGE-1 P | ROUGE-1 R | ROUGE-1 F1 | ROUGE-2 F1 | ROUGE-L F1 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Final run (`rouge_scores_analysis2.csv`) | 0.4943 | 0.4790 | **0.4818** | **0.1191** | **0.2407** |
-| Earlier run in repo, unlabeled (`rouge_scores_analysis.csv`) | 0.2065 | 0.7060 | 0.3178 | 0.1064 | 0.1462 |
+| `rouge_scores_analysis2.csv` (cited as the final result in the previous README) | 0.4943 | 0.4790 | **0.4818** | **0.1191** | **0.2407** |
+| `rouge_scores_analysis.csv` (unlabeled; both files were committed together on 2024-12-11) | 0.2065 | 0.7060 | 0.3178 | 0.1064 | 0.1462 |
 
-The earlier unlabeled run produced long, recall-heavy summaries (high ROUGE-1 recall `0.7060` vs. low precision `0.2065`), whereas the final run balanced precision (`0.4943`) and recall (`0.4790`).
+The repo does not record which run produced each file, so neither should be read as a base-model baseline vs. fine-tune comparison. `rouge_scores_analysis.csv` reflects long, recall-heavy summaries (high ROUGE-1 recall `0.7060` vs. low precision `0.2065`), whereas `rouge_scores_analysis2.csv` balances precision (`0.4943`) and recall (`0.4790`).
 
 <!-- TODO: add screenshot/GIF of a sample summary -->
 
@@ -59,7 +59,12 @@ The earlier unlabeled run produced long, recall-heavy summaries (high ROUGE-1 re
 
 - **No base-model baseline**: Zero-shot Llama 3.1 8B Instruct ROUGE scores are not recorded in the repo (`rouge_scores_analysis.csv` is an unlabeled earlier run and should not be treated as a base-model baseline).
 - **No released weights**: Merged 8B checkpoints were too large for GitHub, and the Hugging Face adapter repository referenced in the notebook is private.
+- **Large raw CSV in the repo**: `training/preprocessing/no_timestamps.csv` (~11 MB DialogSum export) is committed even though only 183 conversations were used for training/eval; consider replacing it with a download step.
 - **Small test set & metric scope**: Only 19 test conversations, evaluated with lexical ROUGE against synthetic reference summaries (no human evaluation or factual-consistency check).
+
+## Credits
+
+Built by Tyler Gilman with George Bikhazi.
 
 ## Repo Layout
 
@@ -72,6 +77,7 @@ chat_memory/
 │   └── test_truth.jsonl                       # 19 test conversations with reference summaries
 ├── training/
 │   ├── preprocessing/
+│   │   ├── no_timestamps.csv                  # DialogSum source CSV (~11 MB, committed in full)
 │   │   └── parse_and_generate.py              # DialogSum CSV -> Claude API -> JSONL
 │   └── train_chat_memory.ipynb                # Colab Pro LoRA/QLoRA fine-tuning & merge notebook
 ├── rouge.py                                   # Computes ROUGE-1/2/L stats from results/test_truth.jsonl
