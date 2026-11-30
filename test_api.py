@@ -26,10 +26,16 @@ Please summarize the following chat conversation that occurred between {data['st
 
 
 def test_inference_endpoint(jsonl_path):
-    API_URL = "https://jzyutjh6xvrcylwx.us-east-1.aws.endpoints.huggingface.cloud/v1/chat/completions"
+    api_url = os.environ.get(
+        "HF_ENDPOINT_URL",
+        "https://jzyutjh6xvrcylwx.us-east-1.aws.endpoints.huggingface.cloud/v1/chat/completions",
+    )
+    hf_token = os.environ.get("HF_TOKEN")
+    if not hf_token:
+        raise ValueError("HF_TOKEN environment variable is not set.")
 
     headers = {
-        "Authorization": f"Bearer hf_XXXXXXX",
+        "Authorization": f"Bearer {hf_token}",
         "Content-Type": "application/json",
     }
 
@@ -57,7 +63,7 @@ def test_inference_endpoint(jsonl_path):
 
         try:
             response = requests.post(
-                API_URL, headers=headers, json=payload, stream=True
+                api_url, headers=headers, json=payload, stream=True
             )
             response.raise_for_status()
 

@@ -22,11 +22,12 @@ def setup_environment():
 
     api_key = os.getenv("ANTHROPIC_API_KEY")
     if api_key:
-        print("API key successfully loaded from .env")
+        print("ANTHROPIC_API_KEY loaded from environment.")
         return api_key
     else:
-        print("API key not found in .env file")
-        raise ValueError("Please ensure ANTHROPIC_API_KEY is set in your .env file")
+        raise ValueError(
+            "ANTHROPIC_API_KEY is not set. Export it in your environment or add it to .env."
+        )
 
 
 class ConversationProcessor:
